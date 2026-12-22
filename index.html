@@ -21,6 +21,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#06182a);--ink:light-dark(#0b2540,#e4f1fb);--b1:light-dark(#a6e4fd,#12507d);--b2:light-dark(#43a6e8,#0a2b4a);--glow:light-dark(rgb(255 255 255/.5),rgb(130 210 255/.14));--glass:light-dark(rgb(255 255 255/.34),rgb(255 255 255/.08));--glassb:light-dark(rgb(255 255 255/.65),rgb(255 255 255/.18));--bink:light-dark(#0b2540,#eaf6ff);--line:light-dark(#d5e9f6,#1c3d5d);--soft:light-dark(#eef8fe,#0e2a45);--mute:light-dark(#4a6279,#a0b9d0);--acc:light-dark(#1488d8,#5ac8f6);--g1:#1a8ad6;--g2:#0b5fae;--card:light-dark(#ffffff,#0c2339);--sh:light-dark(rgb(20 90 150/.16),rgb(0 0 0/.5))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+:root{--red:light-dark(#d23b3b,#ff8080)}
 :root.brk{--b1:light-dark(#ffd59e,#8c4614);--b2:light-dark(#ff8a3d,#3b1b08);--glow:light-dark(rgb(255 255 255/.55),rgb(255 190 120/.16));--acc:light-dark(#e3610c,#ffab5e);--g1:#ff9d42;--g2:#e0550b;--soft:light-dark(#fff3e6,#2c1b0f);--line:light-dark(#f6dcc3,#4c2f1a);--bg:light-dark(#ffffff,#1b120a);--card:light-dark(#ffffff,#25180e);--bink:light-dark(#3d1d05,#fff1e2);--sh:light-dark(rgb(200 90 20/.18),rgb(0 0 0/.5))}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg) linear-gradient(180deg,var(--bg) 360px,var(--soft)) no-repeat;color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
@@ -100,14 +101,24 @@ h1{margin:0;font:700 clamp(32px,5vw,48px)/1.05 "Zen Maru Gothic","Noto Sans JP",
 #punch{background:linear-gradient(180deg,var(--card) 45%,var(--soft));border:1px solid var(--line);border-radius:22px;padding:20px;margin:16px;box-shadow:0 18px 44px var(--sh)}
 #punch .grid{display:grid;gap:12px}
 .big{width:100%;min-height:56px;font-size:19px;border:0;border-radius:14px}
-.now{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.now{display:flex;align-items:flex-start;gap:8px;font-weight:700;font-size:17px}.now .dot{flex:none;margin-top:15px}
+.nowsel{flex:1;min-width:0;display:grid;gap:6px}.nowsel select{min-height:40px;padding:0 10px;font-weight:700}
+.need{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.notitle{color:var(--red);font-weight:600}
+.mini .nowsel{gap:4px}.mini .nowsel select{min-height:36px}.mini .now .dot{margin-top:13px}.mini #run{gap:10px}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent);animation:pl 1.6s infinite}
 @keyframes pl{50%{opacity:.3}}
 .el{font-size:44px;font-weight:700;line-height:1.1;background:linear-gradient(90deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
 .since{color:var(--mute);font-size:14px;margin-top:-6px}
-.sw summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}
-.sw .grid{margin-top:8px}
-.sw button{width:100%}
+.runacts{display:flex;gap:8px}
+.stopb{flex:none;min-height:56px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;font-size:17px;font-weight:700;color:var(--red);border:1.5px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.stopb:hover{background:color-mix(in srgb,var(--red) 9%,var(--card));border-color:var(--red)}
+.stopb svg{width:16px;height:16px;flex:none}
+.mini .stopb{width:56px;padding:0}.mini .stopb .stl{display:none}.mini .stopb svg{width:20px;height:20px}
+#swopen{flex:1;width:auto;white-space:nowrap}
+html:not(.mini) #swopen{font-size:17px;padding:0 10px}
+html:not(.mini) .stopb{padding:0 14px;font-size:16px}
+
 @media(min-width:1000px){#punch{position:fixed;right:24px;bottom:24px;width:340px;margin:0;z-index:5}#top .in,#main{padding-right:380px}}
 #punch{display:grid;gap:12px}
 .dbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -143,15 +154,12 @@ html:not(.mini) #mbrk{display:none!important}
     <button id="go" class="big">打刻して開始</button>
   </div>
   <div id="run" class="grid" hidden>
-    <div class="now"><span class="dot"></span><span id="rlabel"></span></div>
+    <div class="now"><span class="dot"></span><div class="nowsel"><select id="rproj" aria-label="プロジェクト"></select><select id="rtype" aria-label="仕事内容"></select></div></div>
     <div class="num el" id="elapsed">0:00:00</div>
     <div class="since" id="since"></div>
     <label>タイトル<input id="ttl" list="tlist" autocomplete="off"></label>
     <label>メモ<textarea id="memo" rows="3" placeholder="例：仕様確認、先方の返答待ち"></textarea></label>
-    <button id="stop" class="big">終了</button>
-    <details class="sw"><summary>別の作業に切り替える</summary>
-      <div class="grid"><label>プロジェクト<select id="sproj"></select></label><label>仕事内容<select id="stype"></select></label><label>タイトル<input id="stitle" list="tlist" autocomplete="off"></label><button id="swgo">今の作業を終了して切り替え</button></div>
-    </details>
+    <div class="runacts"><button id="stop" class="stopb" aria-label="終了" title="終了"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5" fill="currentColor"/></svg><span class="stl">終了</span></button><button id="swopen" class="big">別の作業に切り替える</button></div>
   </div>
   <p id="pmsg" role="status"></p>
   <datalist id="tlist"></datalist>
@@ -193,12 +201,14 @@ h2{margin:0 0 12px;font-size:24px}
 #fprev{background:var(--soft)}
 .mt{margin-top:16px}
 #nip{display:grid;gap:12px}
-.nsum{margin:0;font-weight:500}
+.nsum{margin:0 auto 0 0;font-weight:500}
+.nsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.nsh button{min-height:40px;font-size:14px}
 .pj{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 8px 24px color-mix(in srgb,var(--sh) 55%,transparent)}
 .pjh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .pjh .pn{font-size:18px;overflow-wrap:anywhere}
 .pjh .pt{margin-right:auto;font-weight:600;color:var(--mute)}
 .pjh button{min-height:40px;font-size:14px}
+.pjb{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .pj textarea{font:14px/1.6 "Noto Sans JP",system-ui,sans-serif;background:var(--soft);border-color:transparent}
 @media(min-width:1000px){#main{padding-right:380px}}
 </style>
@@ -232,7 +242,7 @@ h2{margin:0 0 12px;font-size:24px}
       <label>見本<textarea id="fprev" rows="12" readonly></textarea></label>
     </div>
     <div class="two mt">
-      <label>プロジェクトの区切り（まとめてコピー）<input id="fs" autocomplete="off" spellcheck="false"></label>
+      <label>プロジェクトの区切り（まとめてコピー・txtで保存）<input id="fs" autocomplete="off" spellcheck="false"></label>
       <label class="ck"><input type="checkbox" id="fgap">仕事内容の間を1行あける</label>
     </div>
     <p class="note">{仕事内容} の行は仕事内容ごと、{タイトル} の行はタイトルごと、{メモ} の行はメモごとにくり返します。{仕事内容} の行より上は見出しで、プロジェクトごとの「コピー」には入りません。{時間} はその仕事内容・タイトルにかかった時間です。</p>
@@ -326,26 +336,27 @@ function persist(f,quiet){
   if(cloud){Promise.resolve().then(()=>f(cloud)).catch(()=>say('保存に失敗しました。通信状態を確認してください'))}else lsave();
   if(!quiet)render();
 }
+let curW=null;
 const save={
   entry(e){S.entries=S.entries.filter(x=>x.id!==e.id).concat(e);persist(k=>k.putEntry(e))},
   del(id){S.entries=S.entries.filter(x=>x.id!==id);persist(k=>k.delEntry(id))},
-  cur(c,quiet){S.current=c;persist(k=>k.setCurrent(c),quiet)},
+  cur(c,quiet){S.current=c;curW={id:c?c.id:null,t:Date.now()};persist(k=>k.setCurrent(c),quiet)},
   set(s){S.settings=s;persist(k=>k.setSettings(s))}
 };
 
 /* actions */
-function start(proj,type,title){
-  if(S.current)finish(true);
-  save.cur({id:uid(),proj,type,start:Date.now(),title:title||'',memo:''});
+function start(proj,type,title,sw){
+  const now=Date.now(),n={id:uid(),proj,type,start:now,title:title||'',memo:'',...(sw?{sw:true}:{})};
+  if(S.current)finish(true,now,n);else save.cur(n);
 }
-function finish(silent){
+function finish(silent,at,next){
   const c=S.current;if(!c)return;
   clearTimeout(memoTimer);memoDirty=false;
   const title=$('ttl').value.trim(),memo=$('memo').value.trim();
-  const e={id:c.id,date:ymd(new Date(c.start)),start:c.start,end:Date.now(),proj:c.proj,type:c.type,title,memo};
+  const e={id:c.id,date:ymd(new Date(c.start)),start:c.start,end:at??Date.now(),proj:c.proj,type:c.type,title,memo};
   if(e.end-e.start<1000)e.end=e.start+1000;
-  save.entry(e);save.cur(null);appendTxt(e);
   $('memo').value=$('ttl').value='';$('memo').dataset.id='';
+  save.entry(e);save.cur(next||null);appendTxt(e);
   if(!silent)say(c.proj+'・'+c.type+'（'+dur(e.end-e.start)+'）を記録しました');
 }
 
@@ -365,22 +376,33 @@ function renderHead(){
   const g=group(l);
   $('bars').innerHTML=g.map(([p,x])=>'<div class="bar"><span>'+esc(p)+'</span><i><em style="width:'+(tot?Math.max(2,x.ms/tot*100):0).toFixed(1)+'%"></em></i><b>'+hrs(x.ms)+'h</b></div>').join('');
 }
+function runSel(sel,list,v,label){
+  const l=list.includes(v)?list:list.concat(v),h=l.map(x=>'<option value="'+esc(x)+'">'+esc(label(x))+'</option>').join('');
+  if(sel.dataset.h!==h){sel.innerHTML=h;sel.dataset.h=h}
+  if(sel.ownerDocument.activeElement!==sel)sel.value=v;sel.title=v;
+}
+function needMark(){
+  const c=S.current;if(!c)return;const ti=$('ttl'),need=!ti.value.trim();
+  ti.classList.toggle('need',need);ti.placeholder=c.sw?'次の作業のタイトル':'';
+  for(const i of ['rproj','rtype'])$(i).classList.toggle('need',need&&!!c.sw);
+}
 function renderPunch(){
   const {projects,types}=S.settings;
-  opts($('proj'),projects);opts($('type'),types);opts($('sproj'),projects);opts($('stype'),types);
+  opts($('proj'),projects);opts($('type'),types);
   const c=S.current;$('idle').hidden=!!c;$('run').hidden=!c;
   if(c){
-    $('rlabel').textContent=c.proj+'・'+c.type;
+    runSel($('rproj'),projects,c.proj,pname);runSel($('rtype'),types,c.type,x=>x);
     $('since').textContent=hm(c.start)+' から作業中';
     const m=$('memo'),ti=$('ttl'),a=m.ownerDocument.activeElement;
     if(m.dataset.id!==c.id){m.value=c.memo||'';ti.value=c.title||'';m.dataset.id=c.id}
     else if(a!==m&&a!==ti&&!memoDirty){m.value=c.memo||'';ti.value=c.title||''}
+    needMark();
   }
   tick();
 }
 function renderLog(){
   const l=dayItems();
-  $('log').innerHTML=l.map(e=>'<li class="'+(e.running?'run':'')+'"><span class="t">'+hm(e.start)+'–'+(e.running?'作業中':hm(e.end))+'</span><span class="d">'+dur(e.end-e.start)+'</span><span class="tag">'+esc(e.proj)+'</span><span class="ty">'+esc(e.type)+'</span><span class="m">'+(e.title?'<b>■'+esc(e.title)+'</b> ':'')+esc(e.memo||'')+'</span>'+(e.running?'<span></span>':'<button class="ed" data-id="'+esc(e.id)+'">編集</button>')+'</li>').join('');
+  $('log').innerHTML=l.map(e=>'<li class="'+(e.running?'run':'')+'"><span class="t">'+hm(e.start)+'–'+(e.running?'作業中':hm(e.end))+'</span><span class="d">'+dur(e.end-e.start)+'</span><span class="tag">'+esc(e.proj)+'</span><span class="ty">'+esc(e.type)+'</span><span class="m">'+(e.title?'<b>■'+esc(e.title)+'</b> ':'<b class="notitle">（タイトルなし）</b> ')+esc(e.memo||'')+'</span>'+(e.running?'<span></span>':'<button class="ed" data-id="'+esc(e.id)+'">編集</button>')+'</li>').join('');
   $('empty').hidden=l.length>0;
   $('lcnt').textContent=l.length?l.length+'件':'';
 }
@@ -445,13 +467,16 @@ function preview(){
 }
 function outHead(l){
   const f=Math.min(...l.map(e=>e.start)),t=Math.max(...l.map(e=>e.end)),w=l.reduce((s,e)=>s+mins(e),0);
-  return '勤務 '+hm(f)+'〜'+hm(t)+'　記録のない時間 '+hhmm(Math.max(0,Math.round((t-f)/60000)-w))+'　作業時間合計 '+hhmm(w);
+  let gap=0,end=f;for(const e of [...l].sort((a,b)=>a.start-b.start)){if(e.start>end)gap+=e.start-end;end=Math.max(end,e.end)}
+  return '勤務 '+hm(f)+'〜'+hm(t)+'　記録のない時間 '+hhmm(Math.round(gap/60000))+'　作業時間合計 '+hhmm(w);
 }
-let OUT=[];
+let OUT=[],SPAN=null;
 const outText=()=>{const s=FMT().s;return OUT.map(p=>p.text).join(s?'\n\n'+s+'\n\n':'\n\n')};
+function pname(p){const a=String(p).split(/[:：]/).map(x=>x.trim()).filter(Boolean);return a.length>1?a[a.length-1]:a[0]||String(p)}
+const otText=()=>{const l=dayEntries();return l.length?'【スケジュール】\n'+outData(l,{tpl:'[{仕事内容}]\n■{タイトル}',gap:false}).map(p=>'ー'+pname(p.proj)+'ー\n'+p.body).join('\n\n'):''};
 function renderOut(){
-  const l=dayEntries();OUT=outData(l);
-  $('nip').innerHTML=l.length?'<p class="nsum">'+esc(outHead(l))+'</p>'+OUT.map((p,i)=>'<article class="pj"><div class="pjh"><b class="pn">'+esc(p.proj)+'</b><span class="pt num">合計 '+hhmm(p.min)+'</span><button data-i="'+i+'" data-c="t">時間をコピー</button><button data-i="'+i+'" data-c="b" class="pri">コピー</button></div><textarea readonly rows="'+Math.min(40,p.body.split('\n').length+1)+'" aria-label="'+esc(p.proj)+'の本文">'+esc(p.body)+'</textarea></article>').join(''):'';
+  const l=dayEntries();OUT=outData(l);SPAN=l.length?[hm(Math.min(...l.map(e=>e.start))),hm(Math.max(...l.map(e=>e.end)))]:null;
+  $('nip').innerHTML=l.length?'<div class="nsh"><p class="nsum">'+esc(outHead(l))+'</p><button data-c="s">業務開始をコピー</button><button data-c="e">業務終了をコピー</button></div>'+OUT.map((p,i)=>'<article class="pj"><div class="pjh"><b class="pn">'+esc(p.proj)+'</b><span class="pt num">合計 '+hhmm(p.min)+'</span><span class="pjb"><button data-i="'+i+'" data-c="p">コードをコピー</button><button data-i="'+i+'" data-c="t">時間をコピー</button><button data-i="'+i+'" data-c="b" class="pri">コピー</button></span></div><textarea readonly rows="'+Math.min(40,p.body.split('\n').length+1)+'" aria-label="'+esc(p.proj)+'の本文">'+esc(p.body)+'</textarea></article>').join(''):'';
 }
 function fillSettings(){
   if(!setDirty){$('sp').value=S.settings.projects.join('\n');$('st').value=S.settings.types.join('\n')}
@@ -471,9 +496,10 @@ setInterval(()=>{tick();brkTick();if(S.current&&++n%20===0){renderHead();renderL
 /* events */
 $('go').addEventListener('click',()=>{start($('proj').value,$('type').value,$('ititle').value.trim());$('ititle').value=''});
 $('stop').addEventListener('click',()=>{brkStop();finish()});
-$('swgo').addEventListener('click',()=>{brkStop();const p=$('sproj').value,t=$('stype').value;$('run').querySelector('details').open=false;start(p,t,$('stitle').value.trim());$('stitle').value='';say(p+'・'+t+' に切り替えました')});
+$('swopen').addEventListener('click',()=>{const c=S.current;if(!c)return;brkStop();const d=Date.now()-c.start;start(c.proj,c.type,'',true);say(c.proj+'・'+c.type+'（'+dur(d)+'）を記録しました');$('ttl').focus()});
+for(const [i,k] of [['rproj','proj'],['rtype','type']])$(i).addEventListener('change',()=>{const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;c[k]=$(i).value;save.cur({...c})});
 for(const i of ['memo','ttl'])$(i).addEventListener('input',()=>{
-  const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;memoDirty=true;clearTimeout(memoTimer);
+  const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;memoDirty=true;clearTimeout(memoTimer);needMark();
   memoTimer=setTimeout(()=>{const cur=S.current;if(!cur)return;memoDirty=false;save.cur(cur,true)},700);
 });
 $('prev').addEventListener('click',()=>{const d=parseDay(view);d.setDate(d.getDate()-1);view=ymd(d);render()});
@@ -485,8 +511,11 @@ async function copyText(t,el,ok){
 }
 $('copy').addEventListener('click',()=>copyText(outText(),null,'全プロジェクト分をコピーしました'));
 $('nip').addEventListener('click',ev=>{
-  const b=ev.target.closest('button[data-c]'),p=b&&OUT[+b.dataset.i];if(!p)return;
-  if(b.dataset.c==='t')copyText(hhmm(p.min),null,p.proj+' の合計時間（'+hhmm(p.min)+'）をコピーしました');
+  const b=ev.target.closest('button[data-c]');if(!b)return;
+  if(b.dataset.c==='s'||b.dataset.c==='e'){if(SPAN){const s=b.dataset.c==='s',t=SPAN[s?0:1];copyText(t,null,(s?'業務開始':'業務終了')+'（'+t+'）をコピーしました')}return}
+  const p=OUT[+b.dataset.i];if(!p)return;
+  if(b.dataset.c==='p')copyText(p.proj,null,'プロジェクトコード（'+p.proj+'）をコピーしました');
+  else if(b.dataset.c==='t')copyText(hhmm(p.min),null,p.proj+' の合計時間（'+hhmm(p.min)+'）をコピーしました');
   else copyText(p.body,b.closest('.pj').querySelector('textarea'),p.proj+' の本文をコピーしました');
 });
 async function saveTxt(name,text){
@@ -584,6 +613,7 @@ async function connect(){
     },()=>say('記録の読み込みに失敗しました'));
     db.doc(meta+'/current').onSnapshot(s=>{
       let c=s.exists?{...s.data()}:null;
+      if(curW&&(c?c.id:null)!==curW.id&&Date.now()-curW.t<8000)return;
       if(c&&S.current&&S.current.id===c.id&&memoDirty){c.memo=S.current.memo;c.title=S.current.title}
       S.current=c;render();
     },()=>{});

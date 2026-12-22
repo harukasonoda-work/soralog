@@ -91,7 +91,7 @@ h1{margin:0;font:700 clamp(32px,5vw,48px)/1.05 "Zen Maru Gothic","Noto Sans JP",
 .r1 button{min-height:36px;font-size:14px}
 </style>
 <header id="top"><div class="in">
-  <div class="r1"><h1 id="brand"><span class="logo" aria-hidden="true"></span>そらログ</h1><div id="brkhd" class="brk-hd" hidden><span class="cat" aria-hidden="true"></span><div><b>ひと休み中</b><span class="brk-left num"></span></div><button class="brk-end">休憩おわり</button></div><span id="mode" class="mode">接続中…</span><button id="inst" hidden></button><button id="pip" type="button" hidden>小窓で出す</button></div>
+  <div class="r1"><h1 id="brand"><span class="logo" aria-hidden="true"></span>そらログ</h1><div id="brkhd" class="brk-hd" hidden><span class="cat" aria-hidden="true"></span><div><b>ひと休み中</b><span class="brk-left num"></span></div><button class="brk-end">休憩おわり</button></div><span id="mode" class="mode">接続中…</span><button id="inst" hidden></button></div>
   <div class="nav"><button id="prev" aria-label="前の日">◀</button><b id="dlabel"></b><button id="next" aria-label="次の日">▶</button><button id="today">今日</button></div>
   <div class="fig"><span class="num" id="total">0.0</span><span class="u">時間</span><span id="cnt" class="sub"></span></div>
   <div id="bars"></div>
@@ -223,7 +223,7 @@ h2{margin:0 0 12px;font-size:24px}
   <section>
     <h2>出力</h2>
     <div id="nip"></div>
-    <div class="acts"><button id="dl" hidden>この日の出力をtxtで保存</button><button id="dlall" class="ghost" hidden>全記録をtxtで保存</button><span id="msg" role="status"></span></div>
+    <div class="acts"><button id="otc" class="pri">OTチャット用にコピー</button><button id="dl" hidden>この日の出力をtxtで保存</button><button id="dlall" class="ghost" hidden>全記録をtxtで保存</button><span id="msg" role="status"></span></div>
   </section>
   <section>
     <h2>設定</h2>
@@ -509,6 +509,7 @@ async function copyText(t,el,ok){
   if(!t){say('出力する記録がありません');return}
   try{await navigator.clipboard.writeText(t);say(ok||'コピーしました')}catch(e){if(el&&!el.hidden){el.focus();el.select();say('選択しました。Ctrl+C でコピーしてください')}else say('コピーできませんでした')}
 }
+$('otc').addEventListener('click',()=>copyText(otText(),null,'OTチャット用にコピーしました'));
 $('nip').addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-c]');if(!b)return;
   if(b.dataset.c==='s'||b.dataset.c==='e'){if(SPAN){const s=b.dataset.c==='s',t=SPAN[s?0:1];copyText(t,null,(s?'業務開始':'業務終了')+'（'+t+'）をコピーしました')}return}
@@ -700,7 +701,7 @@ function initInstall(d){
   b.addEventListener('click',async()=>{try{const r=await inst[b.dataset.act]();if(r==='failed')say('うまくいきませんでした。Claude デスクトップアプリから試してください')}catch(e){}show()});
   show();
 }
-$('dmode').addEventListener('click',()=>{if(PIP)PIP.close()});
+$('dmode').addEventListener('click',()=>{if(PIP){PIP.close();try{window.focus()}catch(e){}}else pipOpen()});
 $('perm').addEventListener('click',async()=>{
   try{if($('perm').dataset.act==='manage')await D.permissions.manage();else await D.permissions.request(NEED)}catch(e){say('権限を確認できませんでした（'+ecode(e)+'）')}
   await refreshPerm();syncWindow();
@@ -802,16 +803,17 @@ async function pipOpen(){
   PIP=w;const d=w.document;d.title='そらログ';
   for(const n of document.querySelectorAll('style,link[rel=stylesheet]'))d.head.append(n.cloneNode(true));
   const p=$('punch');p.replaceWith(ph);d.body.append(p,$('rest'));
-  $('dbar').hidden=false;pipSync();render();
+  pipIcon(true);pipSync();render();
   w.addEventListener('keydown',ev=>dispatchEvent(new KeyboardEvent('keydown',{key:ev.key})));
   w.addEventListener('pagehide',()=>{
     const p=d.getElementById('punch'),r=d.getElementById('rest');
     if(p)ph.replaceWith(p);if(r)document.body.append(r);
-    PIP=null;$('dbar').hidden=true;render();
+    PIP=null;pipIcon(false);render();
   });
 }
-$('dmode').innerHTML=EXP;$('dmode').setAttribute('aria-label','元の画面に戻す');$('dmode').title='元の画面に戻す';
-if('documentPictureInPicture' in window){$('pip').hidden=false;$('pip').addEventListener('click',pipOpen)}
+// アプリと同じく、打刻カードの右上のアイコンで小窓を出し入れする（小窓を出せないブラウザでは出さない）
+function pipIcon(on){const t=on?'記録を開く':'小さくする';$('dmode').innerHTML=on?EXP:SHR;$('dmode').setAttribute('aria-label',t);$('dmode').title=t}
+if('documentPictureInPicture' in window){$('dbar').hidden=false;pipIcon(false)}
 
 /* install as an app */
 let bip=null;

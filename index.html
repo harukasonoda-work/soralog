@@ -140,10 +140,34 @@ html:not(.mini) #mbrk{display:none!important}
 .mini #dbar{margin:-20px -20px 0;padding:12px 20px;background:radial-gradient(90% 130% at 100% 0%,var(--glow),transparent 60%),linear-gradient(135deg,var(--b1),var(--b2))}
 .mini .dbar span,.mini .dbar b{color:var(--bink)}
 .mini .dbar button{background:var(--glass);border-color:var(--glassb);color:var(--bink)}
+/* 小窓は 320×540 に収める。切り替えのお知らせは下に重ねて出し、カードを押し下げない */
+.mini #punch{padding:16px 16px 10px;gap:8px}
+.mini #dbar{margin:-16px -16px 0;padding:6px 16px;gap:6px}
+.mini #run{gap:8px}
+.mini #memo{min-height:0;height:68px}
+.mini #pmsg{position:fixed;left:12px;right:12px;bottom:10px;z-index:6;padding:0;border:8px solid var(--card);border-width:7px 12px;outline:1px solid var(--line);border-radius:12px;line-height:1.45;word-break:auto-phrase;background:var(--card);box-shadow:0 8px 24px var(--sh);color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:0}
+.mini #pmsg:empty{display:none}
+.mini .dbar span,.mini #mbrk b,.mini .brk-end,.mini #swopen{white-space:nowrap}
+#mbrk .cat svg{width:40px;height:40px}.mini #mbrk .brk-end{min-height:36px;padding:0 12px}.mini #mbrk .brk-left{line-height:1.25}
+/* 小窓で作業中は、経過時間と開始時刻を上の帯に出す（今日の合計は作業していないときだけ）。明るい／暗いは丸いボタン1つにする */
+.dtime{display:none}
+.mini #punch.on .dtot,.mini #punch.on #elapsed,.mini #punch.on #since{display:none}
+.mini #punch.on .dtime{display:block;min-width:0;color:var(--bink)}
+#melapsed{font-size:44px;font-weight:700;line-height:1.1;white-space:nowrap}
+#msince{font-size:14px;opacity:.8;white-space:nowrap}
+.mini .tgl{width:44px;padding:0;justify-content:center}
+.mini .tgl[aria-checked=true] .knob{transform:none}
+.mini .tgl[aria-checked=false] .moon,.mini .tgl[aria-checked=true] .sun{display:none}
+.mini #rest{overflow:auto;place-items:normal}
+.mini #rest>div{margin:auto;padding:14px 16px 20px;gap:8px}
+.mini #rest .cup svg{width:140px}
+.mini #rest h3{font-size:min(26px,7.6vw);word-break:auto-phrase}
+@media(max-width:309px){#melapsed{font-size:38px}.mini #swopen{font-size:17px;padding:0 8px}.mini .stopb{width:50px}.mini .dbar b{font-size:19px}.mini .dr{gap:6px}.mini #mbrk b{font-size:16px}.mini #mbrk .brk-left{font-size:14px}.mini #mbrk .brk-end{padding:0 8px}}
+@media(max-width:289px){.mini #swopen{font-size:16px}.mini #punch{padding:14px 12px 12px}.mini #dbar{margin:-14px -12px 0;padding:8px 12px}.mini #mbrk .cat{display:none}}
 </style>
 <aside id="punch" aria-label="打刻">
   <div id="dbar" class="grid" hidden>
-    <div class="dbar"><span>今日 <b class="num" id="mtotal">0.0</b> 時間</span><span class="dr"><button class="tgl" type="button" role="switch" aria-checked="false" aria-label="暗い表示" title="明るい表示と暗い表示を切り替え"></button><button id="dmode" type="button" aria-label="記録を開く" title="記録を開く"></button></span></div>
+    <div class="dbar"><span class="dtot">今日 <b class="num" id="mtotal">0.0</b> 時間</span><div class="dtime"><div class="num" id="melapsed">0:00:00</div><div id="msince"></div></div><span class="dr"><button class="tgl" type="button" role="switch" aria-checked="false" aria-label="暗い表示" title="明るい表示と暗い表示を切り替え"></button><button id="dmode" type="button" aria-label="記録を開く" title="記録を開く"></button></span></div>
     <div id="mbrk" class="brk-hd" hidden><span class="cat" aria-hidden="true"></span><div><b>ひと休み中</b><span class="brk-left num"></span></div><button class="brk-end">休憩おわり</button></div>
     <button id="perm" hidden></button>
   </div>
@@ -357,7 +381,7 @@ function finish(silent,at,next){
   if(e.end-e.start<1000)e.end=e.start+1000;
   $('memo').value=$('ttl').value='';$('memo').dataset.id='';
   save.entry(e);save.cur(next||null);appendTxt(e);
-  if(!silent)say(c.proj+'・'+c.type+'（'+dur(e.end-e.start)+'）を記録しました');
+  if(!silent)say(pname(c.proj)+'・'+c.type+'（'+dur(e.end-e.start)+'）を記録しました');
 }
 
 /* render */
@@ -389,10 +413,10 @@ function needMark(){
 function renderPunch(){
   const {projects,types}=S.settings;
   opts($('proj'),projects);opts($('type'),types);
-  const c=S.current;$('idle').hidden=!!c;$('run').hidden=!c;
+  const c=S.current;$('idle').hidden=!!c;$('run').hidden=!c;$('punch').classList.toggle('on',!!c);
   if(c){
     runSel($('rproj'),projects,c.proj,pname);runSel($('rtype'),types,c.type,x=>x);
-    $('since').textContent=hm(c.start)+' から作業中';
+    $('since').textContent=$('msince').textContent=hm(c.start)+' から作業中';
     const m=$('memo'),ti=$('ttl'),a=m.ownerDocument.activeElement;
     if(m.dataset.id!==c.id){m.value=c.memo||'';ti.value=c.title||'';m.dataset.id=c.id}
     else if(a!==m&&a!==ti&&!memoDirty){m.value=c.memo||'';ti.value=c.title||''}
@@ -489,14 +513,14 @@ let n=0;
 function tick(){
   const c=S.current;if(!c)return;
   const s=Math.max(0,Math.floor((Date.now()-c.start)/1000));
-  $('elapsed').textContent=Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
+  $('elapsed').textContent=$('melapsed').textContent=Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);
 }
 setInterval(()=>{tick();brkTick();if(S.current&&++n%20===0){renderHead();renderLog();nudge();restCheck()}},1000);
 
 /* events */
 $('go').addEventListener('click',()=>{start($('proj').value,$('type').value,$('ititle').value.trim());$('ititle').value=''});
 $('stop').addEventListener('click',()=>{brkStop();finish()});
-$('swopen').addEventListener('click',()=>{const c=S.current;if(!c)return;brkStop();const d=Date.now()-c.start;start(c.proj,c.type,'',true);say(c.proj+'・'+c.type+'（'+dur(d)+'）を記録しました');$('ttl').focus()});
+$('swopen').addEventListener('click',()=>{const c=S.current;if(!c)return;brkStop();const d=Date.now()-c.start;start(c.proj,c.type,'',true);say(pname(c.proj)+'・'+c.type+'（'+dur(d)+'）を記録しました');$('ttl').focus()});
 for(const [i,k] of [['rproj','proj'],['rtype','type']])$(i).addEventListener('change',()=>{const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;c[k]=$(i).value;save.cur({...c})});
 for(const i of ['memo','ttl'])$(i).addEventListener('input',()=>{
   const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;memoDirty=true;clearTimeout(memoTimer);needMark();
@@ -627,7 +651,7 @@ async function connect(){
 
 /* desktop app */
 const DK='worklog.desk',NEED=['overlay','full-access','notifications'];
-const SIZE={mini:{anchor:'bottom_right',margin:16,width:360,height:640},full:{anchor:'center',width:1180,height:820}};
+const SIZE={mini:{anchor:'bottom_right',margin:16,width:320,height:480},full:{anchor:'center',width:1180,height:820}};
 let D=null,perm={},plat='',mode='mini';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 const tpath=()=>$('tpath').value.trim()||'~/worklog/worklog.txt';
@@ -799,7 +823,7 @@ function pipSync(){
 }
 async function pipOpen(){
   if(PIP){PIP.focus();return}
-  let w;try{w=await documentPictureInPicture.requestWindow({width:360,height:640})}catch(e){say('小窓を出せませんでした');return}
+  let w;try{w=await documentPictureInPicture.requestWindow({width:320,height:480})}catch(e){say('小窓を出せませんでした');return}
   PIP=w;const d=w.document;d.title='そらログ';
   for(const n of document.querySelectorAll('style,link[rel=stylesheet]'))d.head.append(n.cloneNode(true));
   const p=$('punch');p.replaceWith(ph);d.body.append(p,$('rest'));

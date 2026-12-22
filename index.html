@@ -223,7 +223,7 @@ h2{margin:0 0 12px;font-size:24px}
   <section>
     <h2>出力</h2>
     <div id="nip"></div>
-    <div class="acts"><button id="copy" class="pri">まとめてコピー</button><button id="dl" hidden>この日の出力をtxtで保存</button><button id="dlall" class="ghost" hidden>全記録をtxtで保存</button><span id="msg" role="status"></span></div>
+    <div class="acts"><button id="dl" hidden>この日の出力をtxtで保存</button><button id="dlall" class="ghost" hidden>全記録をtxtで保存</button><span id="msg" role="status"></span></div>
   </section>
   <section>
     <h2>設定</h2>
@@ -242,7 +242,7 @@ h2{margin:0 0 12px;font-size:24px}
       <label>見本<textarea id="fprev" rows="12" readonly></textarea></label>
     </div>
     <div class="two mt">
-      <label>プロジェクトの区切り（まとめてコピー・txtで保存）<input id="fs" autocomplete="off" spellcheck="false"></label>
+      <label>プロジェクトの区切り（txtで保存）<input id="fs" autocomplete="off" spellcheck="false"></label>
       <label class="ck"><input type="checkbox" id="fgap">仕事内容の間を1行あける</label>
     </div>
     <p class="note">{仕事内容} の行は仕事内容ごと、{タイトル} の行はタイトルごと、{メモ} の行はメモごとにくり返します。{仕事内容} の行より上は見出しで、プロジェクトごとの「コピー」には入りません。{時間} はその仕事内容・タイトルにかかった時間です。</p>
@@ -509,7 +509,6 @@ async function copyText(t,el,ok){
   if(!t){say('出力する記録がありません');return}
   try{await navigator.clipboard.writeText(t);say(ok||'コピーしました')}catch(e){if(el&&!el.hidden){el.focus();el.select();say('選択しました。Ctrl+C でコピーしてください')}else say('コピーできませんでした')}
 }
-$('copy').addEventListener('click',()=>copyText(outText(),null,'全プロジェクト分をコピーしました'));
 $('nip').addEventListener('click',ev=>{
   const b=ev.target.closest('button[data-c]');if(!b)return;
   if(b.dataset.c==='s'||b.dataset.c==='e'){if(SPAN){const s=b.dataset.c==='s',t=SPAN[s?0:1];copyText(t,null,(s?'業務開始':'業務終了')+'（'+t+'）をコピーしました')}return}

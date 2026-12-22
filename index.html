@@ -284,12 +284,19 @@ h2{margin:0 0 12px;font-size:24px}
 </main>
 
 <style>
-#modal,#rest{position:fixed;inset:0;z-index:20;background:rgb(6 24 42/.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
+#modal,#rest,#ask{position:fixed;inset:0;z-index:20;background:rgb(6 24 42/.45);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}
 #ef{background:var(--bg);border-radius:22px;padding:22px;width:min(520px,100%);display:grid;gap:12px;max-height:100%;overflow:auto;box-shadow:0 24px 60px var(--sh)}
 #ef h3{margin:0;font-size:22px}
 .err{color:#d6452b;margin:0;min-height:1em;font-size:14px}
 .danger{margin-left:auto;color:#d6452b;background:transparent}
 #rest{z-index:30}
+#ask{z-index:25}
+#askb{background:var(--bg);border-radius:22px;padding:22px;width:min(440px,100%);display:grid;gap:10px;box-shadow:0 24px 60px var(--sh)}
+#askb h3{margin:0;font-size:20px;line-height:1.45;word-break:auto-phrase}
+#askb p{margin:0;color:var(--mute);font-size:15px;word-break:auto-phrase}
+#askb .acts{justify-content:flex-end;margin-top:8px}
+.redb{background:#d23b3b;border-color:#d23b3b;color:#fff;font-weight:700}
+.redb:hover{background:#b72d2d;border-color:#b72d2d}
 #rest>div{--cr:light-dark(#fff7ec,#2a1a10);--cb:light-dark(#5a3017,#f6dcc0);background:radial-gradient(120% 75% at 50% 0%,light-dark(#ffdcb0,#5a3216),transparent 72%),var(--cr);color:var(--cb);border-radius:28px;padding:16px 24px 24px;width:min(420px,100%);display:grid;gap:10px;justify-items:center;text-align:center;box-shadow:0 24px 60px rgb(60 25 5/.35)}
 #rest .cup svg{display:block;width:180px;height:auto}
 #rest h3{margin:0;font:700 28px/1.2 "Zen Maru Gothic","Noto Sans JP",sans-serif}
@@ -307,6 +314,13 @@ h2{margin:0 0 12px;font-size:24px}
     <p id="restp"></p>
     <p id="restsub" class="rsub"></p>
     <div class="acts"><button id="restok" class="pri">OK</button><button id="restlater" class="ghost">10分後にもう一度</button></div>
+  </div>
+</div>
+<div id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askh" aria-describedby="askp">
+  <div id="askb">
+    <h3 id="askh"></h3>
+    <p id="askp"></p>
+    <div class="acts"><button id="askno" class="ghost">やめる</button><button id="askok" class="redb">初期値に戻す</button></div>
   </div>
 </div>
 <div id="modal" hidden>
@@ -556,7 +570,13 @@ $('ssave').addEventListener('click',()=>{
   if(!p.length||!t.length){say('プロジェクトと仕事内容は1つ以上入れてください');return}
   setDirty=false;save.set({...S.settings,projects:p,types:t});say('設定を保存しました');
 });
-$('sreset').addEventListener('click',()=>{$('sp').value=DEF.projects.join('\n');$('st').value=DEF.types.join('\n');setDirty=true;say('「設定を保存」で確定します')});
+let askDo=null,askFrom=null;
+function ask(from,h,p,f){askFrom=from;askDo=f;$('askh').textContent=h;$('askp').textContent=p;$('ask').hidden=false;$('askno').focus()}
+function askClose(ok){if($('ask').hidden)return;$('ask').hidden=true;const f=askDo;askDo=null;if(ok&&f)f();if(askFrom)askFrom.focus()}
+$('askno').addEventListener('click',()=>askClose(false));
+$('askok').addEventListener('click',()=>askClose(true));
+$('ask').addEventListener('click',ev=>{if(ev.target===$('ask'))askClose(false)});
+$('sreset').addEventListener('click',ev=>ask(ev.currentTarget,'プロジェクトコードと仕事内容を初期値に戻しますか？','いま入っているプロジェクトコードと仕事内容は、初期値に置き換わります。これまでの記録は消えません。',()=>{setDirty=false;save.set({...S.settings,projects:[...DEF.projects],types:[...DEF.types]});say('プロジェクトコードと仕事内容を初期値に戻しました')}));
 const fmtEdit=()=>{fmtDirty=true;preview()};
 for(const i of ['ftpl','fs'])$(i).addEventListener('input',fmtEdit);
 $('fgap').addEventListener('change',fmtEdit);
@@ -565,7 +585,7 @@ $('fins').addEventListener('click',ev=>{
   const ta=$('ftpl');ta.setRangeText('{'+b.dataset.ins+'}',ta.selectionStart,ta.selectionEnd,'end');ta.focus();fmtEdit();
 });
 $('fsave').addEventListener('click',()=>{fmtDirty=false;save.set({...S.settings,fmt:fmtDraft()});say('出力の形を保存しました')});
-$('freset').addEventListener('click',()=>{$('ftpl').value=DEFFMT.tpl;$('fs').value=DEFFMT.s;$('fgap').checked=DEFFMT.gap;fmtEdit();say('「出力の形を保存」で確定します')});
+$('freset').addEventListener('click',ev=>ask(ev.currentTarget,'出力の形を初期値に戻しますか？','いまの出力の形は、初期値に置き換わります。これまでの記録は消えません。',()=>{fmtDirty=false;save.set({...S.settings,fmt:{tpl:DEFFMT.tpl,s:DEFFMT.s,gap:DEFFMT.gap}});say('出力の形を初期値に戻しました')}));
 
 /* edit modal */
 function openEdit(e){
@@ -593,7 +613,7 @@ $('ef').addEventListener('submit',ev=>{
 });
 $('ecancel').addEventListener('click',closeEdit);
 $('modal').addEventListener('click',ev=>{if(ev.target===$('modal'))closeEdit()});
-addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('rest').hidden)$('restok').click();else if(!$('modal').hidden)closeEdit()});
+addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!$('rest').hidden)$('restok').click();else if(!$('ask').hidden)askClose(false);else if(!$('modal').hidden)closeEdit()});
 $('edel').addEventListener('click',()=>{
   const b=$('edel');
   if(!b.dataset.arm){b.dataset.arm='1';b.textContent='もう一度押すと削除';return}

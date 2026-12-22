@@ -381,7 +381,7 @@ function finish(silent,at,next){
   if(e.end-e.start<1000)e.end=e.start+1000;
   $('memo').value=$('ttl').value='';$('memo').dataset.id='';
   save.entry(e);save.cur(next||null);appendTxt(e);
-  if(!silent)say(pname(c.proj)+'・'+c.type+'（'+dur(e.end-e.start)+'）を記録しました');
+  if(!silent)say('記録しました：'+pname(c.proj)+'・'+c.type+'（'+dur(e.end-e.start)+'）');
 }
 
 /* render */
@@ -496,7 +496,7 @@ function outHead(l){
 }
 let OUT=[],SPAN=null;
 const outText=()=>{const s=FMT().s;return OUT.map(p=>p.text).join(s?'\n\n'+s+'\n\n':'\n\n')};
-function pname(p){const a=String(p).split(/[:：]/).map(x=>x.trim()).filter(Boolean);return a.length>1?a[a.length-1]:a[0]||String(p)}
+function pname(p){const t=String(p).trim(),m=t.match(/^[0-9A-Za-z_-]+\s*[:：]\s*(.+)$/),r=(m?m[1]:t).replace(/\s*[:：]+\s*$/,'');return r||t}
 const otText=()=>{const l=dayEntries();return l.length?'【スケジュール】\n'+outData(l,{tpl:'[{仕事内容}]\n■{タイトル}',gap:false}).map(p=>'ー'+pname(p.proj)+'ー\n'+p.body).join('\n\n'):''};
 function renderOut(){
   const l=dayEntries();OUT=outData(l);SPAN=l.length?[hm(Math.min(...l.map(e=>e.start))),hm(Math.max(...l.map(e=>e.end)))]:null;
@@ -520,7 +520,7 @@ setInterval(()=>{tick();brkTick();if(S.current&&++n%20===0){renderHead();renderL
 /* events */
 $('go').addEventListener('click',()=>{start($('proj').value,$('type').value,$('ititle').value.trim());$('ititle').value=''});
 $('stop').addEventListener('click',()=>{brkStop();finish()});
-$('swopen').addEventListener('click',()=>{const c=S.current;if(!c)return;brkStop();const d=Date.now()-c.start;start(c.proj,c.type,'',true);say(pname(c.proj)+'・'+c.type+'（'+dur(d)+'）を記録しました');$('ttl').focus()});
+$('swopen').addEventListener('click',()=>{const c=S.current;if(!c)return;brkStop();const d=Date.now()-c.start;start(c.proj,c.type,'',true);say('記録しました：'+pname(c.proj)+'・'+c.type+'（'+dur(d)+'）');$('ttl').focus()});
 for(const [i,k] of [['rproj','proj'],['rtype','type']])$(i).addEventListener('change',()=>{const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;c[k]=$(i).value;save.cur({...c})});
 for(const i of ['memo','ttl'])$(i).addEventListener('input',()=>{
   const c=S.current;if(!c)return;c.memo=$('memo').value;c.title=$('ttl').value;memoDirty=true;clearTimeout(memoTimer);needMark();
